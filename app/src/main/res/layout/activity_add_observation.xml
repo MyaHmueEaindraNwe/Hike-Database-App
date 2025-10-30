@@ -42,7 +42,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             android:hint="Time of Observation"
-            app:endIconMode="custom">
+            app:endIconMode="custom"
+            app:endIconDrawable="@drawable/ic_time">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etTimeOfObservation"

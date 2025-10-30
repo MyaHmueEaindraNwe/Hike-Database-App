@@ -25,12 +25,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Navigate to AddHikeActivity
+        // In your MainActivity.kt, replace the button click listeners with this:
+
         binding.btnAddHike.setOnClickListener {
             val intent = Intent(this, AddHikeActivity::class.java)
             startActivity(intent)
         }
 
-        // Navigate to HikeDetailActivity
+        // Navigate to HikeListActivity
         binding.btnListHike.setOnClickListener {
             val intent = Intent(this, HikeListActivity::class.java)
             startActivity(intent)

@@ -40,4 +40,20 @@ interface HikeDao {
     @Query("DELETE FROM hikes")
     suspend fun deleteAllHikes()
 
+    // Observation methods
+    @Insert
+    suspend fun insertObservation(observation: Observation): Long
+
+    @Update
+    suspend fun updateObservation(observation: Observation)
+
+    @Delete
+    suspend fun deleteObservation(observation: Observation)
+
+    @Query("SELECT * FROM observations WHERE hikeId = :hikeId ORDER BY timeOfObservation DESC")
+    fun getObservationsForHike(hikeId: Long): LiveData<List<Observation>>
+
+    @Query("SELECT * FROM observations WHERE id = :id")
+    suspend fun getObservationById(id: Long): Observation?
+
 }

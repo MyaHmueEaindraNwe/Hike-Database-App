@@ -2,6 +2,7 @@ package com.example.hikedatabaseapp.ui.detail
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
@@ -10,6 +11,7 @@ import com.example.hikedatabaseapp.R
 import com.example.hikedatabaseapp.dat.Hike
 import com.example.hikedatabaseapp.databinding.ActivityDetailsHikeBinding
 import com.example.hikedatabaseapp.ui.add.AddHikeActivity
+import com.example.hikedatabaseapp.ui.observation.ObservationsListActivity
 
 class HikeDetailActivity : AppCompatActivity() {
 
@@ -87,6 +89,13 @@ class HikeDetailActivity : AppCompatActivity() {
             "Lat: ${hike.latitude}, Lng: ${hike.longitude}"
         } else {
             "Location not available"
+        }
+
+        binding.btnViewObservation.setOnClickListener {
+            val intent = Intent(this, ObservationsListActivity::class.java)
+            intent.putExtra("HIKE_ID", hikeId)
+            intent.putExtra("HIKE_NAME", binding.tvHikeName.text.toString())
+            startActivity(intent)
         }
 
     }

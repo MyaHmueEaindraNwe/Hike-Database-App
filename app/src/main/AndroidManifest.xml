@@ -52,6 +52,9 @@
             android:exported="false"
             android:parentActivityName=".ui.list.HikeListActivity" />
 
+        <activity android:name=".ui.observation.ObservationsListActivity" />
+        <activity android:name=".ui.observation.AddObservationActivity"/>
+        
 
         <provider
             android:name="androidx.core.content.FileProvider"
