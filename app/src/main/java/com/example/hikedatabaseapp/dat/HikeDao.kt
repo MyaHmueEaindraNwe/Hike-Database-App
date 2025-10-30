@@ -56,4 +56,23 @@ interface HikeDao {
     @Query("SELECT * FROM observations WHERE id = :id")
     suspend fun getObservationById(id: Long): Observation?
 
+    @Query("SELECT * FROM hikes WHERE name LIKE '%' || :searchQuery || '%' ORDER BY name ASC")
+    fun searchHikesByName(searchQuery: String): LiveData<List<Hike>>
+
+    // Advanced search with multiple criteria
+    @Query("SELECT * FROM hikes WHERE " +
+            "(:name IS NULL OR name LIKE '%' || :name || '%') AND " +
+            "(:location IS NULL OR location LIKE '%' || :location || '%') AND " +
+            "(:minLength IS NULL OR length >= :minLength) AND " +
+            "(:maxLength IS NULL OR length <= :maxLength) AND " +
+            "(:date IS NULL OR date = :date) " +
+            "ORDER BY name ASC")
+    fun searchHikesAdvanced(
+        name: String?,
+        location: String?,
+        minLength: Float?,
+        maxLength: Float?,
+        date: String?
+    ): LiveData<List<Hike>>
+
 }

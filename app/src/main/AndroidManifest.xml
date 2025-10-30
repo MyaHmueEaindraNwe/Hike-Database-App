@@ -54,7 +54,9 @@
 
         <activity android:name=".ui.observation.ObservationsListActivity" />
         <activity android:name=".ui.observation.AddObservationActivity"/>
-        
+        <activity
+            android:name=".ui.search.SearchHikesActivity"/>
+
 
         <provider
             android:name="androidx.core.content.FileProvider"

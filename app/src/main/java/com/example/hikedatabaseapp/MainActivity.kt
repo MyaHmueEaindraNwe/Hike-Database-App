@@ -8,6 +8,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.hikedatabaseapp.databinding.ActivityMainBinding
 import com.example.hikedatabaseapp.ui.add.AddHikeActivity
 import com.example.hikedatabaseapp.ui.list.HikeListActivity
+import com.example.hikedatabaseapp.ui.search.SearchHikesActivity
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
@@ -35,6 +36,11 @@ class MainActivity : AppCompatActivity() {
         // Navigate to HikeListActivity
         binding.btnListHike.setOnClickListener {
             val intent = Intent(this, HikeListActivity::class.java)
+            startActivity(intent)
+        }
+
+        binding.btnSearchHikes.setOnClickListener {
+            val intent = Intent(this, SearchHikesActivity::class.java)
             startActivity(intent)
         }
     }
