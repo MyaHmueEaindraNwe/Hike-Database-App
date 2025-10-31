@@ -3,6 +3,7 @@ package com.example.hikedatabaseapp.ui.add
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.DatePickerDialog
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Geocoder
@@ -37,6 +38,17 @@ class AddHikeActivity : AppCompatActivity() {
     private var editMode = false
     private var hikeId: Long = 0
 
+    private var currentPhotoPath: String = ""
+
+    private val PHOTO_URI_KEY = "photo_uri"
+    private val PHOTO_PATH_KEY = "current_photo_path"
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelable(PHOTO_URI_KEY, photoUri)
+        outState.putString(PHOTO_PATH_KEY, currentPhotoPath)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAddHikeBinding.inflate(layoutInflater)
@@ -47,12 +59,30 @@ class AddHikeActivity : AppCompatActivity() {
         hikeId = intent.getLongExtra("HIKE_ID", 0)
         editMode = hikeId != 0L
 
+        if (savedInstanceState != null) {
+            photoUri = savedInstanceState.getParcelable(PHOTO_URI_KEY)
+            currentPhotoPath = savedInstanceState.getString(PHOTO_PATH_KEY, "")
+        }
+
         setupUI()
         setupObservers()
         requestLocationPermission()
+        requestCameraPermission()
 
         if (editMode) loadHikeData()
     }
+
+    private fun requestCameraPermission() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+            != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.CAMERA),
+                CAMERA_PERMISSION_REQUEST_CODE
+            )
+        }
+    }
+
 
     private fun setupUI() {
         // Date picker
@@ -217,21 +247,37 @@ class AddHikeActivity : AppCompatActivity() {
 
 
     private fun dispatchTakePictureIntent() {
-        Intent(MediaStore.ACTION_IMAGE_CAPTURE).also { intent ->
-            intent.resolveActivity(packageManager)?.also {
-                val photoFile = try { createImageFile() } catch (_: IOException) { null }
-                photoFile?.also {
-                    photoUri = FileProvider.getUriForFile(
-                        this,
-                        "${packageName}.fileprovider",
-                        it
-                    )
-                    intent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri)
+        val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+        intent.resolveActivity(packageManager)?.let {
+            val photoFile = try {
+                createImageFile()
+            } catch (ex: IOException) {
+                Toast.makeText(this, "Error creating image file", Toast.LENGTH_SHORT).show()
+                null
+            }
+
+            photoFile?.let {
+                photoUri = FileProvider.getUriForFile(
+                    this,
+                    "${packageName}.fileprovider",
+                    it
+                )
+
+                intent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri)
+                intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+                try {
                     startActivityForResult(intent, REQUEST_IMAGE_CAPTURE)
+                } catch (e: ActivityNotFoundException) {
+                    Toast.makeText(this, "No camera app found", Toast.LENGTH_SHORT).show()
                 }
             }
+        } ?: run {
+            Toast.makeText(this, "Camera not available", Toast.LENGTH_SHORT).show()
         }
     }
+
 
     @Throws(IOException::class)
     private fun createImageFile(): File {
@@ -307,6 +353,6 @@ class AddHikeActivity : AppCompatActivity() {
     companion object {
         private const val LOCATION_PERMISSION_REQUEST_CODE = 100
         private const val REQUEST_IMAGE_CAPTURE = 1
-        private var currentPhotoPath: String = ""
+        private const val CAMERA_PERMISSION_REQUEST_CODE = 101
     }
 }

@@ -40,7 +40,8 @@
         <activity
             android:name=".ui.add.AddHikeActivity"
             android:exported="false"
-            android:parentActivityName=".MainActivity" />
+            android:parentActivityName=".MainActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize" />
 
         <activity
             android:name=".ui.list.HikeListActivity"
@@ -67,6 +68,7 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
 
     </application>
 
