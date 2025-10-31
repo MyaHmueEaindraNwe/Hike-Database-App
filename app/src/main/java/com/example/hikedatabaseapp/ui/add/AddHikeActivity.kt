@@ -92,7 +92,7 @@ class AddHikeActivity : AppCompatActivity() {
         binding.tilLocation.setEndIconOnClickListener { getCurrentLocation() }
 
         // Take photo
-        binding.btnTakePhoto.setOnClickListener { dispatchTakePictureIntent() }
+        binding.btnTakePhoto.setOnClickListener { launchPhotoChooser() }
 
         // Save
         binding.btnSave.setOnClickListener { saveHike() }
@@ -112,6 +112,31 @@ class AddHikeActivity : AppCompatActivity() {
         trailTypeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.spinnerTrailType.adapter = trailTypeAdapter
     }
+
+    private fun launchPhotoChooser() {
+        val cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+        val photoFile = try { createImageFile() } catch (_: IOException) { null }
+
+        if (photoFile != null) {
+            photoUri = FileProvider.getUriForFile(
+                this,
+                "${packageName}.fileprovider",
+                photoFile
+            )
+            cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri)
+            cameraIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            cameraIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+
+        val galleryIntent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+        galleryIntent.type = "image/*"
+
+        val chooser = Intent.createChooser(galleryIntent, "Select Photo")
+        chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cameraIntent))
+
+        startActivityForResult(chooser, REQUEST_IMAGE_CHOOSER)
+    }
+
 
     private fun setupObservers() {
         viewModel.saveSuccess.observe(this) { success ->
@@ -284,16 +309,24 @@ class AddHikeActivity : AppCompatActivity() {
         val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
         val storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES)
         return File.createTempFile("JPEG_${timeStamp}_", ".jpg", storageDir).apply {
-            currentPhotoPath = absolutePath
+            currentPhotoPath = absolutePath // <--- This stores the path
         }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQUEST_IMAGE_CAPTURE && resultCode == RESULT_OK) {
-            photoUri?.let { binding.ivPhoto.setImageURI(it) }
+
+        if (resultCode == RESULT_OK && requestCode == REQUEST_IMAGE_CHOOSER) {
+            val isCamera = data == null || data.data == null
+            if (isCamera) {
+                photoUri?.let { binding.ivPhoto.setImageURI(it) }
+            } else {
+                photoUri = data?.data
+                binding.ivPhoto.setImageURI(photoUri)
+            }
         }
     }
+
 
     private fun saveHike() {
         val name = binding.etHikeName.text.toString().trim()
@@ -338,7 +371,7 @@ class AddHikeActivity : AppCompatActivity() {
                 R.id.rbRainy -> "Rainy"
                 else -> ""
             },
-            photoPath = photoUri?.toString() ?: "",
+            photoPath = if (currentPhotoPath.isNotEmpty()) currentPhotoPath else photoUri?.toString() ?: "",
             latitude = currentLocation?.latitude ?: 0.0,
             longitude = currentLocation?.longitude ?: 0.0,
             elevation = binding.etElevation.text.toString().toFloatOrNull() ?: 0f,
@@ -354,5 +387,8 @@ class AddHikeActivity : AppCompatActivity() {
         private const val LOCATION_PERMISSION_REQUEST_CODE = 100
         private const val REQUEST_IMAGE_CAPTURE = 1
         private const val CAMERA_PERMISSION_REQUEST_CODE = 101
+
+        private const val REQUEST_IMAGE_CHOOSER = 3
+
     }
 }
