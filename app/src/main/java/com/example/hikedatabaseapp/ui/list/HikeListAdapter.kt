@@ -1,5 +1,6 @@
 package com.example.hikedatabaseapp.ui.list
 
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -26,6 +27,7 @@ class HikeListAdapter(
     inner class HikeViewHolder(private val binding: ItemHikeBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
+        // In HikeListAdapter's bind method
         fun bind(hike: Hike) {
             // Set text fields
             binding.tvHikeName.text = hike.name
@@ -35,11 +37,21 @@ class HikeListAdapter(
 
             // Load photo
             if (hike.photoPath.isNotEmpty()) {
+                // Check if photoPath is a URI string (from gallery) or a file path (from camera)
+                val imageSource = if (hike.photoPath.startsWith("content://") ||
+                    hike.photoPath.startsWith("file://")) {
+                    Uri.parse(hike.photoPath)
+                } else {
+                    hike.photoPath
+                }
+
                 Glide.with(binding.root.context)
-                    .load(hike.photoPath)
+                    .load(imageSource)
                     .placeholder(R.drawable.image_placeholder)
                     .into(binding.ivPhoto)
             } else {
+                // Clear any old image when photoPath is empty
+                Glide.with(binding.root.context).clear(binding.ivPhoto)
                 binding.ivPhoto.setImageResource(R.drawable.image_placeholder)
             }
 

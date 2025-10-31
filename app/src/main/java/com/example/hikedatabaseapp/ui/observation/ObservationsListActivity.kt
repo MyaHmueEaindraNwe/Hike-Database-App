@@ -38,7 +38,7 @@ class ObservationsListActivity : AppCompatActivity() {
     private fun setupUI() {
         binding.tvHikeName.text = hikeName
 
-        binding.btnAddObservation.setOnClickListener {
+        binding.fabAddObservation.setOnClickListener {
             val intent = Intent(this, AddObservationActivity::class.java)
             intent.putExtra("HIKE_ID", hikeId)
             startActivity(intent)

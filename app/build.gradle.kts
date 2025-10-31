@@ -40,6 +40,8 @@ dependencies {
     kapt("androidx.room:room-compiler:$room_version")
 
     implementation("androidx.room:room-ktx:${room_version}")
+    implementation("com.google.android.material:material:1.11.0")
+// or latest
     // 🧱 AndroidX Core
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")

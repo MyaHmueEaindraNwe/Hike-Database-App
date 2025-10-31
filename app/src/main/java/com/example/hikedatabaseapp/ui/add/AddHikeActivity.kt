@@ -318,11 +318,27 @@ class AddHikeActivity : AppCompatActivity() {
 
         if (resultCode == RESULT_OK && requestCode == REQUEST_IMAGE_CHOOSER) {
             val isCamera = data == null || data.data == null
+
             if (isCamera) {
-                photoUri?.let { binding.ivPhoto.setImageURI(it) }
+                photoUri?.let {
+                    binding.ivPhoto.setImageURI(it)
+                    // For camera photos, currentPhotoPath is already set in createImageFile()
+                }
             } else {
                 photoUri = data?.data
                 binding.ivPhoto.setImageURI(photoUri)
+                photoUri?.let { uri ->
+                    val takeFlags: Int = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+
+                    try {
+                        contentResolver.takePersistableUriPermission(uri, takeFlags)
+                        // Store the URI string in currentPhotoPath for gallery photos
+                        currentPhotoPath = uri.toString()
+                    } catch (e: SecurityException) {
+                        currentPhotoPath = uri.toString()
+                        Toast.makeText(this, "Photo access may be temporary.", Toast.LENGTH_LONG).show()
+                    }
+                }
             }
         }
     }

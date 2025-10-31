@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp">
+    android:padding="16dp"
+    android:background="#E8F5E9">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -132,12 +132,6 @@
             android:layout_marginBottom="16dp"
             android:hint="Description (Optional)">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etDescription"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textMultiLine"
-                android:minLines="3" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Weather -->
@@ -216,7 +210,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:text="Add Photo" />
+            android:text="Add Photo"
+            android:textColor="@android:color/white"
+            android:backgroundTint="#388E3C" />
 
         <!-- Elevation -->
         <com.google.android.material.textfield.TextInputLayout
@@ -277,16 +273,13 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="16dp"
-            android:weightSum="1">
+            android:paddingBottom="8dp">
 
             <!-- Rating label on the left -->
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="0.5"
+                android:layout_weight="1"
                 android:text="Rating"
                 android:textSize="16sp"
                 android:gravity="start" />
@@ -297,12 +290,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:numStars="5"
-                android:scaleX="0.8"
-                android:scaleY="0.8"
-                android:layout_gravity="end" />
+                android:stepSize="1.0"
+                android:scaleX="0.85"
+                android:scaleY="0.85"
+                android:layout_gravity="center_vertical" />
         </LinearLayout>
-
-
 
 
         <!-- Buttons -->
@@ -318,7 +310,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:text="Cancel" />
+                android:text="Cancel"
+                android:textColor="@android:color/white"
+                android:backgroundTint="#A5D6A7" />
 
             <Button
                 android:id="@+id/btnSave"
@@ -326,7 +320,16 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:text="Save" />
+                android:text="Save"
+                android:textColor="@android:color/white"
+                android:backgroundTint="#388E3C" />
         </LinearLayout>
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textMultiLine"
+            android:minLines="3" />
     </LinearLayout>
 </ScrollView>
